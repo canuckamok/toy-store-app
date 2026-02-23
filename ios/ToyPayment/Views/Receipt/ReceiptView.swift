@@ -14,11 +14,26 @@ struct ReceiptView: View {
 
             VStack(spacing: 0) {
                 // ── Header ────────────────────────────────────────────────
-                Text("🧾 Receipt")
-                    .font(.system(size: 26, weight: .black, design: .rounded))
-                    .foregroundColor(AppColors.charcoal)
-                    .padding(.top, 24)
-                    .padding(.bottom, 16)
+                HStack {
+                    Text("🧾 Receipt")
+                        .font(.system(size: 26, weight: .black, design: .rounded))
+                        .foregroundColor(AppColors.charcoal)
+
+                    Spacer()
+
+                    // iOS Dev: ShareLink is native SwiftUI (iOS 16+) — no custom
+                    // share sheet code needed. Parents can save/send the receipt.
+                    ShareLink(item: receiptShareText) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(AppColors.accent)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Share receipt")
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 24)
+                .padding(.bottom, 16)
 
                 // ── Receipt paper ─────────────────────────────────────────
                 ScrollView {
@@ -103,6 +118,21 @@ struct ReceiptView: View {
                 stampVisible = true
             }
         }
+    }
+
+    // Plain-text receipt for ShareLink — readable in Messages, email, etc.
+    private var receiptShareText: String {
+        var lines = ["🛒 TOY STORE", "Thanks for shopping!", ""]
+        for item in cartVM.items {
+            lines.append(String(format: "%-22s $%.2f", item.name, item.price))
+        }
+        lines.append("")
+        lines.append(String(format: "Subtotal:  \(cartVM.formattedSubtotal)"))
+        lines.append(String(format: "Tax (13%%): \(cartVM.formattedTax)"))
+        lines.append(String(format: "TOTAL:     \(cartVM.formattedTotal)"))
+        lines.append("")
+        lines.append("✅ PAID")
+        return lines.joined(separator: "\n")
     }
 
     private var dashDivider: some View {

@@ -1,5 +1,6 @@
 import Foundation
 import CoreNFC
+import UIKit
 
 /// Manages NFC reading and checkout state.
 @MainActor
@@ -52,5 +53,9 @@ final class CheckoutViewModel: ObservableObject {
         isWaitingForTap = false
         tapResult = .approved
         soundService.playPaymentApproved()
+        // iOS Dev: success notification haptic — the .success pattern is
+        // a distinct tri-pulse that Apple uses for confirmations system-wide.
+        // Plays even when the device is muted, which is common for young children.
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 }

@@ -69,42 +69,38 @@ struct CartView: View {
                 }
 
                 // ── Total + Checkout CTA ────────────────────────────────────
+                // UX: Removed the subtotal row — a 2-6 year old has no use
+                // for a pre-tax breakdown. One big number + one big button.
+                // (Full subtotal/tax detail is kept on the receipt for parents.)
                 VStack(spacing: 0) {
                     Divider()
 
-                    VStack(spacing: 10) {
-                        HStack {
-                            Text("\(cartVM.items.count) item\(cartVM.items.count == 1 ? "" : "s")")
-                                .font(.system(size: 17, weight: .semibold, design: .rounded))
-                                .foregroundColor(AppColors.mutedText)
-                            Spacer()
-                            Text(cartVM.formattedSubtotal)
-                                .font(.system(size: 17, weight: .semibold, design: .rounded))
-                                .foregroundColor(AppColors.charcoal)
-                        }
-
+                    VStack(spacing: 12) {
                         HStack {
                             Text("Total")
-                                .font(.system(size: 26, weight: .black, design: .rounded))
+                                .font(.system(size: 30, weight: .black, design: .rounded))
                                 .foregroundColor(AppColors.charcoal)
                             Spacer()
                             Text(cartVM.formattedTotal)
-                                .font(.system(size: 28, weight: .black, design: .rounded))
+                                .font(.system(size: 34, weight: .black, design: .rounded))
                                 .foregroundColor(AppColors.accent)
                         }
 
-                        // Checkout button
+                        // Checkout button — taller hit area for small fingers.
                         Button {
                             appVM.navigateTo(.checkout)
                         } label: {
-                            Label("Pay Now", systemImage: "creditcard.fill")
-                                .font(.system(size: 22, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 68)
-                                .background(AppColors.accentGreen, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            HStack(spacing: 10) {
+                                Text("💳")
+                                    .font(.system(size: 28))
+                                Text("Pay Now!")
+                                    .font(.system(size: 24, weight: .black, design: .rounded))
+                            }
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 76)
+                            .background(AppColors.accentGreen, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
-                        .padding(.top, 4)
                     }
                     .padding(.horizontal, 20)
                     .padding(.vertical, 20)

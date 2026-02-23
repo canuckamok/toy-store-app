@@ -54,23 +54,25 @@ struct CheckoutView: View {
                 }
 
                 // ── Fallback pay button ───────────────────────────────────
+                // UX: "Pay Without Card" is parent-centric language.
+                // "PAY NOW! 🎉" works for both: parents tap it as a shortcut
+                // and children see the emoji reward cue immediately.
                 Button {
                     checkoutVM.simulatePayment()
                 } label: {
-                    Label(
-                        checkoutVM.nfcAvailable ? "Pay Without Card" : "PAY NOW",
-                        systemImage: "hand.tap.fill"
-                    )
-                    .font(.system(
-                        size: checkoutVM.nfcAvailable ? 18 : 28,
-                        weight: .black,
-                        design: .rounded
-                    ))
+                    HStack(spacing: 8) {
+                        Text(checkoutVM.nfcAvailable ? "PAY NOW! 🎉" : "PAY NOW! 🎉")
+                            .font(.system(
+                                size: checkoutVM.nfcAvailable ? 20 : 28,
+                                weight: .black,
+                                design: .rounded
+                            ))
+                    }
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
-                    .frame(height: checkoutVM.nfcAvailable ? 56 : 80)
+                    .frame(height: checkoutVM.nfcAvailable ? 60 : 80)
                     .background(
-                        checkoutVM.nfcAvailable ? AppColors.mutedText : AppColors.accentGreen,
+                        AppColors.accentGreen,
                         in: RoundedRectangle(cornerRadius: 20, style: .continuous)
                     )
                 }

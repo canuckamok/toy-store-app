@@ -50,12 +50,14 @@ struct ScanView: View {
 
                 Spacer()
 
-                // ── Processing indicator ───────────────────────────────
+                // ── Processing / error indicator ──────────────────────
                 if scanVM.isProcessing {
                     HStack(spacing: 10) {
                         ProgressView()
                             .tint(.white)
-                        Text("Looking up item…")
+                        // Emoji-prefixed copy is more engaging for young children
+                        // who may not read yet but recognise the spinning indicator.
+                        Text("Finding your toy... 🔍")
                             .font(.system(size: 17, weight: .semibold, design: .rounded))
                             .foregroundColor(.white)
                     }
@@ -63,6 +65,23 @@ struct ScanView: View {
                     .padding(.vertical, 14)
                     .background(.ultraThinMaterial, in: Capsule())
                     .padding(.bottom, 160)
+                }
+
+                // ── Error toast (BUG FIX: lastError was set but never shown) ──
+                if let err = scanVM.lastError {
+                    HStack(spacing: 8) {
+                        Text("😕")
+                            .font(.system(size: 20))
+                        Text(err)
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundColor(.white)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(Color.black.opacity(0.7), in: Capsule())
+                    .padding(.bottom, 160)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .animation(.easeInOut, value: scanVM.lastError)
                 }
 
                 // ── Bottom action bar ──────────────────────────────────
@@ -208,15 +227,21 @@ private struct SnapButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
+                // Outer ring — larger target area is critical for small hands.
+                Circle()
+                    .strokeBorder(.white.opacity(0.5), lineWidth: 4)
+                    .frame(width: 100, height: 100)
+                // Inner fill with camera icon — toddlers don't read "Scan",
+                // but they recognise a camera symbol.
                 Circle()
                     .fill(.white)
-                    .frame(width: 72, height: 72)
-                Circle()
-                    .strokeBorder(.white.opacity(0.5), lineWidth: 3)
-                    .frame(width: 82, height: 82)
+                    .frame(width: 88, height: 88)
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 36, weight: .bold))
+                    .foregroundColor(AppColors.accent)
             }
         }
-        .frame(width: 82, height: 82)
+        .frame(width: 100, height: 100)
         .accessibilityLabel("Scan item")
     }
 }
