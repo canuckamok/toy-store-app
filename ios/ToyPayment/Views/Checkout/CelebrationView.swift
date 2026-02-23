@@ -63,11 +63,18 @@ struct CelebrationView: View {
                 .scaleEffect(checkmarkScale)
                 .opacity(checkmarkOpacity)
 
-                Text("APPROVED ✓")
-                    .font(.system(size: 48, weight: .black, design: .rounded))
-                    .foregroundColor(AppColors.accentGreen)
-                    .scaleEffect(checkmarkScale)
-                    .opacity(checkmarkOpacity)
+                // "APPROVED" means nothing to a 2-year-old.
+                // Big emoji + short word = instant comprehension.
+                VStack(spacing: 8) {
+                    Text("YAY! 🎉")
+                        .font(.system(size: 52, weight: .black, design: .rounded))
+                        .foregroundColor(AppColors.accentGreen)
+                    Text("ALL PAID!")
+                        .font(.system(size: 40, weight: .black, design: .rounded))
+                        .foregroundColor(AppColors.accentGreen)
+                }
+                .scaleEffect(checkmarkScale)
+                .opacity(checkmarkOpacity)
             }
         }
         .onAppear {
@@ -97,7 +104,8 @@ struct CelebrationView: View {
             .red, .orange, .yellow, .green, .blue, .purple, .pink,
             AppColors.accent, AppColors.accentBlue, AppColors.accentGreen,
         ]
-        particles = (0..<120).map { _ in
+        // 200 particles — children need a bigger burst to feel the reward.
+        particles = (0..<200).map { _ in
             Particle(
                 x: CGFloat.random(in: 0.0...1.0),
                 y: CGFloat.random(in: -0.3...0.1),

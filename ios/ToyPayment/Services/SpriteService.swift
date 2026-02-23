@@ -20,6 +20,16 @@ final class SpriteService {
 
     /// Resolve a sprite for the given item name + category.
     /// Returns a SpriteState (never throws — always has a fallback).
+    ///
+    /// AI Engineer self-containment:
+    ///   Level 1 – local bundled library (Kenney.nl CC0 sprites, 92 entries)
+    ///   Level 2 – disk cache of sprites generated in earlier sessions
+    ///   Level 3 – backend gpt-image-1 generation (only if AppConfig.enableCloudSpriteGeneration)
+    ///   Level 4 – emoji placeholder (always succeeds, zero network)
+    ///
+    /// Default: enableCloudSpriteGeneration = false → fully offline sprite resolution.
+    /// Trade-off: items not in the local manifest show an emoji rather than pixel art.
+    /// The play loop is unaffected. Expand SpriteManifest.json to increase coverage.
     func sprite(for itemName: String, category: String) async -> SpriteState {
         let key = normalizedKey(itemName: itemName, category: category)
 
@@ -28,17 +38,18 @@ final class SpriteService {
             return .local(image)
         }
 
-        // Level 2: Disk cache from previous generation
+        // Level 2: Disk cache from a previous cloud-generation session
         if let image = cachedSprite(for: key) {
             return .generated(image)
         }
 
-        // Level 3: Generate via backend (includes moderation)
-        if let image = await generateAndCache(itemName: itemName, category: category, key: key) {
+        // Level 3: Backend generation (opt-in via AppConfig)
+        if AppConfig.enableCloudSpriteGeneration,
+           let image = await generateAndCache(itemName: itemName, category: category, key: key) {
             return .generated(image)
         }
 
-        // Fallback: emoji placeholder
+        // Level 4: Emoji placeholder — always available, no network required.
         let emoji = ItemCategory.from(apiCategory: category).placeholderEmoji
         return .placeholder(emoji)
     }

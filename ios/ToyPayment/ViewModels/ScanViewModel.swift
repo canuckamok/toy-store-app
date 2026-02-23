@@ -58,15 +58,18 @@ final class ScanViewModel: ObservableObject {
             }
         }
 
-        // Step 4: Cloud vision fallback
-        if product == nil {
+        // Step 4: Cloud vision fallback (gated by AppConfig.enableCloudClassification)
+        // AI Engineer: set enableCloudClassification = false in AppConfig to go
+        // fully offline. Trade-off: items the on-device pipeline misses show as
+        // "Mystery Item" with an emoji placeholder rather than a cloud-labelled name.
+        if product == nil && AppConfig.enableCloudClassification {
             guard let jpeg = image.jpegData(compressionQuality: 0.7) else {
                 lastError = "Could not process image"
                 return
             }
             let base64 = jpeg.base64EncodedString()
 
-            // Step 5: Safety check happens server-side before classification returns
+            // Safety check happens server-side before classification returns
             let cloudResult = await networkService.classify(imageBase64: base64)
 
             if let r = cloudResult, r.safe {
@@ -82,6 +85,18 @@ final class ScanViewModel: ObservableObject {
                 isProcessing = false
                 return
             }
+        }
+
+        // Step 4b: Offline fallback — give the item a generic name so play
+        // can continue even when cloud is disabled or unreachable.
+        if product == nil {
+            let category = ItemCategory.other
+            product = Product(
+                name: "Mystery Item",
+                category: category,
+                price: category.suggestedPrice(seed: UUID().uuidString),
+                source: .localVision(modelName: "fallback", confidence: 0)
+            )
         }
 
         guard let resolvedProduct = product else {
@@ -100,6 +115,9 @@ final class ScanViewModel: ObservableObject {
         cartViewModel?.addItem(cartItem)
         soundService.playScanBeep()
         triggerFlashFeedback()
+        // iOS Dev: native haptic instead of relying on sound alone.
+        // Children feel the tap through the device — works even if muted.
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 
         // Fetch sprite asynchronously — update cart item when ready
         let sprite = await spriteService.sprite(

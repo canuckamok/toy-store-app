@@ -29,10 +29,21 @@ struct CartItemCard: View {
 
             Spacer()
 
-            // ── Price ─────────────────────────────────────────────────────
-            Text(String(format: "$%.2f", item.price))
-                .font(.system(size: 19, weight: .black, design: .rounded))
-                .foregroundColor(AppColors.charcoal)
+            // ── Price + delete ────────────────────────────────────────────
+            VStack(alignment: .trailing, spacing: 6) {
+                Text(String(format: "$%.2f", item.price))
+                    .font(.system(size: 19, weight: .black, design: .rounded))
+                    .foregroundColor(AppColors.charcoal)
+
+                // Explicit red ✕ button — swipe-to-delete alone is invisible
+                // to toddlers who don't know the gesture exists.
+                Button(action: onRemove) {
+                    Image(systemName: "minus.circle.fill")
+                        .font(.system(size: 24))
+                        .foregroundColor(.red.opacity(0.8))
+                }
+                .accessibilityLabel("Remove \(item.name)")
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -46,10 +57,7 @@ struct CartItemCard: View {
                 opacity = 1
             }
         }
-        // Tap to remove (parent-facing — no prominent UI cue)
-        .onLongPressGesture(minimumDuration: 0.6) {
-            onRemove()
-        }
+        // Keep swipe for parents who know the gesture.
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(role: .destructive, action: onRemove) {
                 Label("Remove", systemImage: "trash")
@@ -57,7 +65,7 @@ struct CartItemCard: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.name), \(String(format: "$%.2f", item.price))")
-        .accessibilityHint("Swipe left to remove")
+        .accessibilityHint("Tap minus button or swipe left to remove")
     }
 }
 

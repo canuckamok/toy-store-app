@@ -38,7 +38,25 @@ enum AppConfig {
     // MARK: – Timing
 
     /// Celebration screen auto-advances to receipt after this duration (seconds).
-    static let celebrationDuration: Double = 2.5
+    /// Extended to 4.0s — children need longer reward feedback to feel the win.
+    static let celebrationDuration: Double = 4.0
+
+    // MARK: – AI / Network
+
+    /// When true the app calls the backend /classify endpoint (Gemini) for items
+    /// that MobileNetV2 + OCR cannot confidently identify.
+    /// Set to false for fully offline / self-contained operation.
+    ///
+    /// Trade-off: with false, items the on-device pipeline cannot read will show
+    /// as "Mystery Item" with an emoji placeholder sprite rather than a cloud-
+    /// derived name. Core toy-store play loop is unaffected.
+    static let enableCloudClassification: Bool = true
+
+    /// When true the app calls the backend /generate-sprite endpoint to create
+    /// pixel-art sprites for items not in the local bundle.
+    /// Default false — local bundle + emoji fallback is sufficient and keeps the
+    /// app fully offline after first install.
+    static let enableCloudSpriteGeneration: Bool = false
 
     // MARK: – NFC
 
